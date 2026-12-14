@@ -6,16 +6,24 @@
   <title>Proyecto 3 · Telemetría Solar, Eólica y Red</title>
   <style>
     :root {
-      --bg: #0b1120;
+      --bg: #070d19;
       --card: #111827;
-      --border: #1f2937;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --solar: #f59e0b;
-      --wind: #06b6d4;
-      --grid: #38bdf8;
-      --energy: #10b981;
-      --online: #22c55e;
+      --border: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+
+      --c-solar:  #f59e0b;
+      --c-wind:   #06b6d4;
+      --c-power:  #a855f7;
+      --c-volt:   #38bdf8;
+      --c-curr:   #818cf8;
+      --c-energy: #10b981;
+      --c-freq:   #2dd4bf;
+      --c-fp:     #fb7185;
+      --c-ang:    #c084fc;
+
+      --online:  #22c55e;
+      --waiting: #f59e0b;
       --offline: #ef4444;
     }
 
@@ -23,7 +31,7 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg);
+      background: radial-gradient(circle at top, #0f172a 0%, var(--bg) 65%);
       color: var(--text);
       min-height: 100vh;
       padding: 28px 20px;
@@ -41,8 +49,8 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 28px;
+      gap: 14px;
+      margin-bottom: 26px;
       padding-bottom: 18px;
       border-bottom: 1px solid var(--border);
     }
@@ -63,19 +71,26 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 14px;
+      padding: 7px 14px;
       border-radius: 999px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
       background: rgba(239, 68, 68, 0.14);
       color: var(--offline);
-      border: 1px solid rgba(239, 68, 68, 0.3);
+      border: 1px solid rgba(239, 68, 68, 0.32);
+      transition: all 0.25s ease;
+    }
+
+    .badge.waiting {
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--waiting);
+      border-color: rgba(245, 158, 11, 0.32);
     }
 
     .badge.online {
       background: rgba(34, 197, 94, 0.14);
       color: var(--online);
-      border-color: rgba(34, 197, 94, 0.3);
+      border-color: rgba(34, 197, 94, 0.32);
     }
 
     .dot {
@@ -85,33 +100,52 @@
       background: currentColor;
     }
 
+    .badge.online .dot {
+      box-shadow: 0 0 8px var(--online);
+    }
+
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      grid-template-columns: repeat(3, 1fr);
       gap: 16px;
     }
 
+    @media (max-width: 820px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 520px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
     .card {
-      background: var(--card);
+      --accent: var(--c-volt);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, var(--card) 45%);
       border: 1px solid var(--border);
-      border-top: 3px solid var(--grid);
-      border-radius: 12px;
-      padding: 20px;
+      border-top: 3px solid var(--accent);
+      border-radius: 14px;
+      padding: 20px 22px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 124px;
+      min-height: 128px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
     }
 
-    .card.solar  { border-top-color: var(--solar); }
-    .card.wind   { border-top-color: var(--wind); }
-    .card.energy { border-top-color: var(--energy); }
-    .card.grid-c { border-top-color: var(--grid); }
+    .card.solar  { --accent: var(--c-solar);  background: linear-gradient(180deg, rgba(245, 158, 11, 0.09) 0%, var(--card) 55%); }
+    .card.wind   { --accent: var(--c-wind);   background: linear-gradient(180deg, rgba(6, 182, 212, 0.09) 0%, var(--card) 55%); }
+    .card.power  { --accent: var(--c-power);  background: linear-gradient(180deg, rgba(168, 85, 247, 0.09) 0%, var(--card) 55%); }
+    .card.volt   { --accent: var(--c-volt);   background: linear-gradient(180deg, rgba(56, 189, 248, 0.08) 0%, var(--card) 55%); }
+    .card.curr   { --accent: var(--c-curr);   background: linear-gradient(180deg, rgba(129, 140, 248, 0.08) 0%, var(--card) 55%); }
+    .card.energy { --accent: var(--c-energy); background: linear-gradient(180deg, rgba(16, 185, 129, 0.09) 0%, var(--card) 55%); }
+    .card.freq   { --accent: var(--c-freq);   background: linear-gradient(180deg, rgba(45, 212, 191, 0.08) 0%, var(--card) 55%); }
+    .card.fp     { --accent: var(--c-fp);     background: linear-gradient(180deg, rgba(251, 113, 133, 0.08) 0%, var(--card) 55%); }
+    .card.ang    { --accent: var(--c-ang);    background: linear-gradient(180deg, rgba(192, 132, 252, 0.08) 0%, var(--card) 55%); }
 
     .label {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       color: var(--muted);
       font-weight: 600;
     }
@@ -125,15 +159,11 @@
     }
 
     .value {
-      font-size: 2.15rem;
+      font-size: 2.2rem;
       font-weight: 700;
       line-height: 1;
-      color: var(--grid);
+      color: var(--accent);
     }
-
-    .card.solar  .value { color: var(--solar); }
-    .card.wind   .value { color: var(--wind); }
-    .card.energy .value { color: var(--energy); }
 
     .unit {
       font-size: 0.95rem;
@@ -142,7 +172,7 @@
     }
 
     .unit-deg {
-      font-size: 1.5rem;
+      font-size: 1.55rem;
       font-weight: 600;
       color: var(--muted);
       align-self: flex-start;
@@ -181,7 +211,15 @@
         </div>
       </div>
 
-      <div class="card grid-c">
+      <div class="card power">
+        <div class="label">Potencia Activa</div>
+        <div class="reading">
+          <span id="p" class="value">--</span>
+          <span class="unit">W</span>
+        </div>
+      </div>
+
+      <div class="card volt">
         <div class="label">Voltaje (1F-N)</div>
         <div class="reading">
           <span id="v" class="value">--</span>
@@ -189,7 +227,7 @@
         </div>
       </div>
 
-      <div class="card grid-c">
+      <div class="card curr">
         <div class="label">Corriente</div>
         <div class="reading">
           <span id="i" class="value">--</span>
@@ -205,7 +243,7 @@
         </div>
       </div>
 
-      <div class="card grid-c">
+      <div class="card freq">
         <div class="label">Frecuencia</div>
         <div class="reading">
           <span id="f" class="value">--</span>
@@ -213,14 +251,14 @@
         </div>
       </div>
 
-      <div class="card grid-c">
+      <div class="card fp">
         <div class="label">Factor de Potencia</div>
         <div class="reading">
           <span id="fp" class="value">--</span>
         </div>
       </div>
 
-      <div class="card grid-c">
+      <div class="card ang">
         <div class="label">Fasor (Ángulo V-I)</div>
         <div class="reading">
           <span id="ang" class="value">--</span>
@@ -234,26 +272,42 @@
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
     const statusEl = document.getElementById('status');
     const statusText = document.getElementById('status-text');
+    let timerDatos = null;
+
+    function setEstado(clase, texto) {
+      statusEl.className = 'badge' + (clase ? ' ' + clase : '');
+      statusText.textContent = texto;
+    }
+
+    function reiniciarWatchdogDatos() {
+      clearTimeout(timerDatos);
+      timerDatos = setTimeout(() => {
+        setEstado('waiting', 'Sin datos del ESP32');
+      }, 3000);
+    }
 
     function conectar() {
       const ws = new WebSocket(`${proto}://${location.host}`);
 
       ws.onopen = () => {
-        statusEl.classList.add('online');
-        statusText.textContent = 'En línea';
+        setEstado('waiting', 'Esperando ESP32...');
       };
 
       ws.onclose = () => {
-        statusEl.classList.remove('online');
-        statusText.textContent = 'Reconectando...';
+        clearTimeout(timerDatos);
+        setEstado('', 'Reconectando...');
         setTimeout(conectar, 2000);
       };
 
       ws.onmessage = (event) => {
         try {
           const d = JSON.parse(event.data);
+          setEstado('online', 'En línea · Recibiendo');
+          reiniciarWatchdogDatos();
+
           if (d.irr !== undefined)    document.getElementById('irr').textContent    = Number(d.irr).toFixed(2);
           if (d.viento !== undefined) document.getElementById('viento').textContent = Number(d.viento).toFixed(2);
+          if (d.p !== undefined)      document.getElementById('p').textContent      = Number(d.p).toFixed(1);
           if (d.v !== undefined)      document.getElementById('v').textContent      = Number(d.v).toFixed(2);
           if (d.i !== undefined)      document.getElementById('i').textContent      = Number(d.i).toFixed(2);
           if (d.e !== undefined)      document.getElementById('e').textContent      = Number(d.e).toFixed(2);

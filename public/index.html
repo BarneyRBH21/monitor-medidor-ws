@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monitor Eléctrico y Ambiental</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
+    .header { display: flex; justify-content: space-between; align-items: center; max-width: 900px; margin: 0 auto 24px; }
+    .status { padding: 6px 14px; border-radius: 20px; font-size: 14px; font-weight: bold; background: #ef4444; }
+    .status.online { background: #22c55e; color: #052e16; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; max-width: 900px; margin: 0 auto; }
+    .card { background: #1e293b; padding: 20px 15px; border-radius: 12px; text-align: center; border: 1px solid #334155; }
+    .label { font-size: 14px; color: #94a3b8; margin-bottom: 8px; }
+    .value { font-size: 32px; font-weight: bold; color: #38bdf8; }
+    .unit { font-size: 16px; color: #cbd5e1; margin-left: 4px; font-weight: normal; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h2>Monitor en Tiempo Real (10 Hz)</h2>
+    <div id="status" class="status">Desconectado</div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="label">Irradiancia</div>
+      <div class="value"><span id="val-irr">--</span><span class="unit">W/m²</span></div>
+    </div>
+    <div class="card">
+      <div class="label">Velocidad del Viento</div>
+      <div class="value"><span id="val-viento">--</span><span class="unit">m/s</span></div>
+    </div>
+    <div class="card">
+      <div class="label">Voltaje (1F-N)</div>
+      <div class="value"><span id="val-v">--</span><span class="unit">V</span></div>
+    </div>
+    <div class="card">
+      <div class="label">Corriente</div>
+      <div class="value"><span id="val-i">--</span><span class="unit">A</span></div>
+    </div>
+    <div class="card">
+      <div class="label">Energía</div>
+      <div class="value"><span id="val-e">--</span><span class="unit">kWh</span></div>
+    </div>
+    <div class="card">
+      <div class="label">Frecuencia</div>
+      <div class="value"><span id="val-f">--</span><span class="unit">Hz</span></div>
+    </div>
+    <div class="card">
+      <div class="label">Factor de Potencia</div>
+      <div class="value"><span id="val-fp">--</span></div>
+    </div>
+    <div class="card">
+      <div class="label">Fasor (Ángulo V-I)</div>
+      <div class="value"><span id="val-ang">--</span><span class="unit">°</span></div>
+    </div>
+  </div>
+
+  <script>
+    const statusEl = document.getElementById('status');
+
+    function actualizar(id, valor) {
+      if (valor !== undefined && valor !== null) {
+        document.getElementById(id).textContent = Number(valor).toFixed(2);
+      }
+    }
+
+    function conectar() {
+      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const ws = new WebSocket(`${protocol}//${window.location.host}`);
+
+      ws.onopen = () => {
+        statusEl.textContent = 'En línea';
+        statusEl.classList.add('online');
+      };
+
+      ws.onmessage = (event) => {
+        try {
+          const d = JSON.parse(event.data);
+          actualizar('val-irr', d.irr);
+          actualizar('val-viento', d.viento);
+          actualizar('val-v', d.v);
+          actualizar('val-i', d.i);
+          actualizar('val-e', d.e);
+          actualizar('val-f', d.f);
+          actualizar('val-fp', d.fp);
+          actualizar('val-ang', d.ang);
+        } catch (e) {
+          console.error('Error leyendo JSON:', e);
+        }
+      };
+
+      ws.onclose = () => {
+        statusEl.textContent = 'Reconectando...';
+        statusEl.classList.remove('online');
+        setTimeout(conectar, 2000);
+      };
+    }
+
+    conectar();
+  </script>
+</body>
+</html>

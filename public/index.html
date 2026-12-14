@@ -1,100 +1,266 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Monitor Eléctrico y Ambiental</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proyecto 3 · Telemetría Solar, Eólica y Red</title>
   <style>
-    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
-    .header { display: flex; justify-content: space-between; align-items: center; max-width: 900px; margin: 0 auto 24px; }
-    .status { padding: 6px 14px; border-radius: 20px; font-size: 14px; font-weight: bold; background: #ef4444; }
-    .status.online { background: #22c55e; color: #052e16; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; max-width: 900px; margin: 0 auto; }
-    .card { background: #1e293b; padding: 20px 15px; border-radius: 12px; text-align: center; border: 1px solid #334155; }
-    .label { font-size: 14px; color: #94a3b8; margin-bottom: 8px; }
-    .value { font-size: 32px; font-weight: bold; color: #38bdf8; }
-    .unit { font-size: 16px; color: #cbd5e1; margin-left: 4px; font-weight: normal; }
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --solar: #f59e0b;
+      --wind: #06b6d4;
+      --grid: #38bdf8;
+      --energy: #10b981;
+      --online: #22c55e;
+      --offline: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1080px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .title-group h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .title-group p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: rgba(239, 68, 68, 0.14);
+      color: var(--offline);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .badge.online {
+      background: rgba(34, 197, 94, 0.14);
+      color: var(--online);
+      border-color: rgba(34, 197, 94, 0.3);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--grid);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 124px;
+    }
+
+    .card.solar  { border-top-color: var(--solar); }
+    .card.wind   { border-top-color: var(--wind); }
+    .card.energy { border-top-color: var(--energy); }
+    .card.grid-c { border-top-color: var(--grid); }
+
+    .label {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .reading {
+      margin-top: 14px;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .value {
+      font-size: 2.15rem;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--grid);
+    }
+
+    .card.solar  .value { color: var(--solar); }
+    .card.wind   .value { color: var(--wind); }
+    .card.energy .value { color: var(--energy); }
+
+    .unit {
+      font-size: 0.95rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .unit-deg {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--muted);
+      align-self: flex-start;
+      line-height: 1;
+      margin-left: -3px;
+    }
   </style>
 </head>
 <body>
-  <div class="header">
-    <h2>Monitor en Tiempo Real (10 Hz)</h2>
-    <div id="status" class="status">Desconectado</div>
-  </div>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>Proyecto 3 · Telemetría Solar, Eólica y Red Eléctrica</h1>
+        <p>Monitoreo en tiempo real de generación renovable y consumo de red (10 Hz)</p>
+      </div>
+      <div id="status" class="badge">
+        <span class="dot"></span>
+        <span id="status-text">Desconectado</span>
+      </div>
+    </header>
 
-  <div class="grid">
-    <div class="card">
-      <div class="label">Irradiancia</div>
-      <div class="value"><span id="val-irr">--</span><span class="unit">W/m²</span></div>
-    </div>
-    <div class="card">
-      <div class="label">Velocidad del Viento</div>
-      <div class="value"><span id="val-viento">--</span><span class="unit">m/s</span></div>
-    </div>
-    <div class="card">
-      <div class="label">Voltaje (1F-N)</div>
-      <div class="value"><span id="val-v">--</span><span class="unit">V</span></div>
-    </div>
-    <div class="card">
-      <div class="label">Corriente</div>
-      <div class="value"><span id="val-i">--</span><span class="unit">A</span></div>
-    </div>
-    <div class="card">
-      <div class="label">Energía</div>
-      <div class="value"><span id="val-e">--</span><span class="unit">kWh</span></div>
-    </div>
-    <div class="card">
-      <div class="label">Frecuencia</div>
-      <div class="value"><span id="val-f">--</span><span class="unit">Hz</span></div>
-    </div>
-    <div class="card">
-      <div class="label">Factor de Potencia</div>
-      <div class="value"><span id="val-fp">--</span></div>
-    </div>
-    <div class="card">
-      <div class="label">Fasor (Ángulo V-I)</div>
-      <div class="value"><span id="val-ang">--</span><span class="unit">°</span></div>
-    </div>
+    <main class="grid">
+      <div class="card solar">
+        <div class="label">Irradiancia Solar</div>
+        <div class="reading">
+          <span id="irr" class="value">--</span>
+          <span class="unit">W/m²</span>
+        </div>
+      </div>
+
+      <div class="card wind">
+        <div class="label">Velocidad del Viento</div>
+        <div class="reading">
+          <span id="viento" class="value">--</span>
+          <span class="unit">m/s</span>
+        </div>
+      </div>
+
+      <div class="card grid-c">
+        <div class="label">Voltaje (1F-N)</div>
+        <div class="reading">
+          <span id="v" class="value">--</span>
+          <span class="unit">V</span>
+        </div>
+      </div>
+
+      <div class="card grid-c">
+        <div class="label">Corriente</div>
+        <div class="reading">
+          <span id="i" class="value">--</span>
+          <span class="unit">A</span>
+        </div>
+      </div>
+
+      <div class="card energy">
+        <div class="label">Energía Acumulada</div>
+        <div class="reading">
+          <span id="e" class="value">--</span>
+          <span class="unit">kWh</span>
+        </div>
+      </div>
+
+      <div class="card grid-c">
+        <div class="label">Frecuencia</div>
+        <div class="reading">
+          <span id="f" class="value">--</span>
+          <span class="unit">Hz</span>
+        </div>
+      </div>
+
+      <div class="card grid-c">
+        <div class="label">Factor de Potencia</div>
+        <div class="reading">
+          <span id="fp" class="value">--</span>
+        </div>
+      </div>
+
+      <div class="card grid-c">
+        <div class="label">Fasor (Ángulo V-I)</div>
+        <div class="reading">
+          <span id="ang" class="value">--</span>
+          <span class="unit-deg">°</span>
+        </div>
+      </div>
+    </main>
   </div>
 
   <script>
+    const proto = location.protocol === 'https:' ? 'wss' : 'ws';
     const statusEl = document.getElementById('status');
-
-    function actualizar(id, valor) {
-      if (valor !== undefined && valor !== null) {
-        document.getElementById(id).textContent = Number(valor).toFixed(2);
-      }
-    }
+    const statusText = document.getElementById('status-text');
 
     function conectar() {
-      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const ws = new WebSocket(`${protocol}//${window.location.host}`);
+      const ws = new WebSocket(`${proto}://${location.host}`);
 
       ws.onopen = () => {
-        statusEl.textContent = 'En línea';
         statusEl.classList.add('online');
+        statusText.textContent = 'En línea';
+      };
+
+      ws.onclose = () => {
+        statusEl.classList.remove('online');
+        statusText.textContent = 'Reconectando...';
+        setTimeout(conectar, 2000);
       };
 
       ws.onmessage = (event) => {
         try {
           const d = JSON.parse(event.data);
-          actualizar('val-irr', d.irr);
-          actualizar('val-viento', d.viento);
-          actualizar('val-v', d.v);
-          actualizar('val-i', d.i);
-          actualizar('val-e', d.e);
-          actualizar('val-f', d.f);
-          actualizar('val-fp', d.fp);
-          actualizar('val-ang', d.ang);
-        } catch (e) {
-          console.error('Error leyendo JSON:', e);
-        }
-      };
-
-      ws.onclose = () => {
-        statusEl.textContent = 'Reconectando...';
-        statusEl.classList.remove('online');
-        setTimeout(conectar, 2000);
+          if (d.irr !== undefined)    document.getElementById('irr').textContent    = Number(d.irr).toFixed(2);
+          if (d.viento !== undefined) document.getElementById('viento').textContent = Number(d.viento).toFixed(2);
+          if (d.v !== undefined)      document.getElementById('v').textContent      = Number(d.v).toFixed(2);
+          if (d.i !== undefined)      document.getElementById('i').textContent      = Number(d.i).toFixed(2);
+          if (d.e !== undefined)      document.getElementById('e').textContent      = Number(d.e).toFixed(2);
+          if (d.f !== undefined)      document.getElementById('f').textContent      = Number(d.f).toFixed(2);
+          if (d.fp !== undefined)     document.getElementById('fp').textContent     = Number(d.fp).toFixed(2);
+          if (d.ang !== undefined)    document.getElementById('ang').textContent    = Number(d.ang).toFixed(2);
+        } catch (err) {}
       };
     }
 

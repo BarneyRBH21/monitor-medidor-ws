@@ -1,5 +1,5 @@
 const WebSocket = require('ws');
-const ws = new WebSocket('ws://localhost:3000');
+const ws = new WebSocket('wss://monitor-medidor-ws.onrender.com');
 
 let energiaAcumulada = 12.40;
 
